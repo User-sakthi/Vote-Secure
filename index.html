@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-g">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoteSecure - Advanced Online Voting System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --danger: #f72585; /* Pink color */
+            --warning: #ffc107; /* Yellowish for clear manual */
+            --info: #43aa8b;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            --gradient: linear-gradient(135deg, #4361ee, #3a0ca3);
+            --active-tab: #b4b2b1;
+            /* New button state colors */
+            --quick-set-default-bg: #495057; /* Dark Grey */
+            --quick-set-start-bg: #28a745; /* Green */
+            --quick-set-end-bg: #dc3545;   /* Red */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: var(--gradient);
+            color: white;
+            padding: 40px 0;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            animation: pulse 8s infinite linear;
+        }
+
+        @keyframes pulse {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            background: rgba(40, 66, 235, 0.628);
+            border-radius: 15px;
+            padding: 8px;
+            margin: 20px auto 30px;
+            max-width: 950px; /* Increased width for new tab */
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(40, 66, 235, 0.628);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .tab-btn {
+            padding: 14px 25px;
+            background: transparent;
+            border: none;
+            color: white;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            font-weight: 700;
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            margin: 0 5px;
+            letter-spacing: 0.5px;
+            white-space: nowrap; /* Prevent line breaks */
+        }
+
+        .tab-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg,
+                rgba(255,255,255,0.1) 0%,
+                rgba(255,255,255,0.3) 50%,
+                rgba(255,255,255,0.1) 100%);
+            transition: left 0.6s ease;
+            z-index: -1;
+        }
+
+        .tab-btn:hover::before {
+            left: 100%;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #77dd77, #5cb85c);
+            box-shadow: 0 6px 20px rgba(92, 184, 92, 0.4);
+            transform: translateY(-2px);
+            animation: pulse-glow 2s infinite;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .tab-btn i {
+            margin-right: 8px;
+            font-size: 1.1rem;
+        }
+
+       @keyframes pulse-glow {
+            0% { box-shadow: 0 6px 20px rgba(92, 184, 92, 0.4); }
+            50% { box-shadow: 0 6px 25px rgba(92, 184, 92, 0.7); }
+            100% { box-shadow: 0 6px 20px rgba(92, 184, 92, 0.4); }
+        }
+
+        .tab-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(85, 221, 88, 0.7);
+            transform: translate(-50%, -50%);
+            transition: width 0.4s, height 0.4s;
+        }
+
+        .tab-btn:active::after {
+            width: 100px;
+            height: 100px;
+        }
+
+        .tab-content, .admin-tab-content, .voter-tab-content { display: none; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .tab-content.active, .admin-tab-content.active, .voter-tab-content.active { display: block; }
+
+        .card { background: white; border-radius: 15px; padding: 25px; margin-bottom: 25px; box-shadow: var(--shadow); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #eee; }
+        .card-title { font-size: 1.5rem; color: var(--primary); }
+
+        .voting-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 20px; }
+        .option-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: all 0.3s ease; cursor: pointer; border: 2px solid transparent; position: relative; overflow: hidden; }
+        .option-card:hover { border-color: var(--primary); transform: translateY(-5px); }
+        .option-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .option-title { font-size: 1.2rem; font-weight: 600; margin-bottom: 10px; }
+        .option-description { color: var(--gray); font-size: 0.9rem; margin-bottom: 15px; }
+
+        .vote-btn { background: var(--gradient); color: white; border: none; padding: 12px 25px; border-radius: 50px; cursor: pointer; font-weight: 600; transition: all 0.3s ease; width: 100%; margin-top: 10px; }
+        .vote-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(67, 97, 238, 0.4); }
+        .vote-btn:disabled { background: var(--gray); cursor: not-allowed; transform: none; box-shadow: none; }
+        .vote-btn.access-denied { background: var(--danger); cursor: not-allowed; }
+        .vote-btn.access-denied:hover { transform: none; box-shadow: none; }
+
+        .vote-btn.voted-for {
+            background: var(--info);
+            cursor: not-allowed;
+        }
+        .vote-btn.voted-for:hover {
+             transform: none;
+             box-shadow: none;
+        }
+
+        .results-container { margin-top: 30px; }
+        .result-item { display: flex; align-items: center; margin-bottom: 20px; padding: 15px; background: white; border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.05); }
+        .result-bar { height: 30px; background: var(--gradient); border-radius: 15px; margin-left: 15px; transition: width 1s ease; }
+        .result-percentage { margin-left: auto; font-weight: 600; color: var(--primary); }
+
+        .security-panel { background: white; border-radius: 15px; padding: 25px; box-shadow: var(--shadow); }
+        .security-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .security-card { background: #f8f9fa; border-radius: 10px; padding: 20px; text-align: center; transition: all 0.3s ease; }
+        .security-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .security-icon { font-size: 2.5rem; color: var(--primary); margin-bottom: 15px; }
+
+        .individual-results-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .individual-result-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid #eee;
+        }
+        .individual-result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+        .individual-result-card.is-winner {
+            border: 3px solid #0ae143;
+            box-shadow: 0 8px 30px rgba(34, 218, 5, 0.5);
+        }
+        .individual-result-image {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 15px;
+            border: 3px solid white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .individual-result-name {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        .individual-result-votes {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .notification { position: fixed; top: 20px; right: 20px; padding: 15px 25px; background: var(--success); color: white; border-radius: 10px; box-shadow: var(--shadow); transform: translateX(150%); transition: transform 0.5s ease; z-index: 1000; }
+        .notification.show { transform: translateX(0); }
+        .notification.error { background: var(--danger); }
+
+        footer { text-align: center; padding: 30px 0; margin-top: 50px; color: var(--gray); font-size: 0.9rem; }
+
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--dark); }
+        input[type="text"], input[type="password"], input[type="email"], input[type="datetime-local"], input[type="tel"] { width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; transition: border 0.3s ease; }
+        input[type="text"]:focus, input[type="password"]:focus, input[type="email"]:focus, input[type="datetime-local"]:focus, input[type="tel"]:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1); }
+
+        .refresh-btn, .download-btn {
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            margin-left: 10px;
+        }
+        .refresh-btn { background: var(--info); }
+        .refresh-btn:hover { background: #3a8c73; transform: translateY(-2px); }
+        .download-btn { background: var(--secondary); }
+        .download-btn:hover { background: #2a0877; transform: translateY(-2px); }
+
+        .election-header { text-align: center; margin: 20px 0; padding: 15px; background: white; border-radius: 10px; box-shadow: var(--shadow); }
+        .election-title { font-size: 1.8rem; color: var(--primary); margin-bottom: 10px; }
+
+        .election-schedule {
+            background-color: #eef2ff;
+            color: #000000;
+            border: 1px solid #c7d2fe;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        .election-schedule i { margin-right: 8px; }
+
+        .voter-profile { position: absolute; top: 20%; right: 30px; transform: translateY(-50%); z-index: 100; }
+
+        .profile-btn {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+        .profile-btn:hover { background: rgba(255, 255, 255, 0.3); transform: translateY(-2px); }
+        .profile-btn .fa-chevron-down { transition: transform 0.3s ease; }
+        .profile-btn.open .fa-chevron-down { transform: rotate(180deg); }
+
+        .profile-dropdown {
+            position: absolute;
+            top: 120%;
+            right: 0;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 250px;
+            margin-top: -7px;
+            display: none;
+            overflow: hidden;
+            z-index: 99;
+        }
+        .profile-dropdown.show { display: block; animation: fadeIn 0.3s ease; }
+        .profile-item { padding: 12px 15px; color: var(--dark); border-bottom: 1px solid #eee; transition: background 0.2s; }
+        .profile-item#logout-btn, .profile-item#admin-logout-btn { cursor: pointer; color: var(--danger); font-weight: 600; }
+        .profile-item#logout-btn:hover, .profile-item#admin-logout-btn:hover { background: rgba(247, 37, 133, 0.1); }
+        .profile-item:last-child { border-bottom: none; }
+        .profile-info { display: flex; flex-direction: column; gap: 5px; }
+        .profile-name { font-weight: 700; color: var(--primary); }
+        .profile-details { font-size: 0.9rem; color: var(--gray); }
+
+        .winner-announcement {
+            background: linear-gradient(135deg, #fff1eb, #ace0f9);
+            border: 2px solid #ffd700;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.4);
+            animation: fadeInWinner 1s ease-out;
+            position: relative; /* Added for confetti */
+            overflow: hidden; /* Added for confetti */
+        }
+        @keyframes fadeInWinner { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        .winner-title {
+            font-size: 2.5rem;
+            color: #d4af37;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            position: relative; /* Keep content above confetti */
+            z-index: 2;
+        }
+        .winner-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #ffd700;
+            margin: 0 auto 20px;
+            position: relative; /* Keep content above confetti */
+            z-index: 2;
+        }
+        .winner-name {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+            position: relative; /* Keep content above confetti */
+            z-index: 2;
+        }
+        .winner-votes {
+            font-size: 1.2rem;
+            color: var(--gray);
+            position: relative; /* Keep content above confetti */
+            z-index: 2;
+        }
+
+        .result-status-message {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-top: 30px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .panel-choice-container {
+            text-align: center;
+            display: flex;
+            flex-direction: row; /* Horizontal layout */
+            justify-content: center; /* Center horizontally */
+            align-items: center; /* Align vertically */
+            gap: 30px; /* Space between buttons */
+            flex-wrap: wrap; /* Allow wrapping on small screens */
+            padding: 40px 20px; /* Add padding */
+        }
+
+        @keyframes background-pan {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .panel-choice-btn {
+            background: linear-gradient(135deg, #4361ee, #3a0ca3, #4361ee);
+            background-size: 200% 200%;
+            animation: background-pan 6s ease infinite;
+            color: white;
+            font-size: 1.2rem; /* Adjusted font size */
+            font-weight: 600;
+            border: none;
+            border-radius: 50%; /* Makes it circular */
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+            width: 200px; /* Set fixed width */
+            height: 200px; /* Set fixed height */
+            display: flex; /* Use flex to center content */
+            flex-direction: column; /* Stack icon and text vertically */
+            justify-content: center; /* Center vertically */
+            align-items: center; /* Center horizontally */
+            padding: 20px; /* Internal padding */
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(67, 97, 238, 0.3);
+        }
+        .panel-choice-btn i {
+            font-size: 2.5rem; /* Larger icon */
+            margin-bottom: 15px; /* Space between icon and text */
+        }
+        .panel-choice-btn:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(67, 97, 238, 0.4);
+        }
+
+        .verified-voters-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 10px;
+        }
+        .voter-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .voter-list-item:last-child { border-bottom: none; }
+        .voter-status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .voter-status.voted { background-color: #d4edda; color: #155724; }
+        .voter-status.not-voted { background-color: #f8d7da; color: #721c24; }
+        .voter-status.verified { background-color: #e2e3e5; color: #495057; }
+
+        #voter-panel-choice-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .voter-choice-btn {
+            background: var(--primary);
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .voter-choice-btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+        }
+
+        .confetti-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .confetti {
+            position: absolute;
+            top: -10%;
+            opacity: 0.8;
+            animation: confetti-fall linear infinite;
+        }
+
+        @keyframes confetti-fall {
+            from { transform: translateY(0vh) rotateZ(0deg); }
+            to   { transform: translateY(110vh) rotateZ(360deg); }
+        }
+
+        /* --- Quick Set Button Styles --- */
+        .election-settings-buttons .vote-btn.quick-set-btn {
+            background: var(--quick-set-default-bg);
+            border: none; /* Remove default gradient */
+            transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+        }
+         .election-settings-buttons .vote-btn.quick-set-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .election-settings-buttons .vote-btn.quick-set-btn.started {
+            background: var(--quick-set-start-bg);
+        }
+         .election-settings-buttons .vote-btn.quick-set-btn.started:hover:not(:disabled) {
+             box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+         }
+
+        .election-settings-buttons .vote-btn.quick-set-btn.ended {
+            background: var(--quick-set-end-bg);
+        }
+        .election-settings-buttons .vote-btn.quick-set-btn.ended:hover:not(:disabled) {
+             box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+        }
+        /* --- End Quick Set Button Styles --- */
+
+        .confetti:nth-child(1) { left: 5%; width: 10px; height: 20px; background-color: #f72585; animation-duration: 4s; animation-delay: 0.2s; }
+        .confetti:nth-child(2) { left: 10%; width: 12px; height: 12px; border-radius: 50%; background-color: #7209b7; animation-duration: 5s; animation-delay: 1s; }
+        .confetti:nth-child(3) { left: 15%; width: 8px; height: 15px; background-color: #3a0ca3; animation-duration: 3.5s; animation-delay: 2.5s; }
+        .confetti:nth-child(4) { left: 20%; width: 15px; height: 15px; border-radius: 50%; background-color: #4361ee; animation-duration: 6s; animation-delay: 0.5s; }
+        .confetti:nth-child(5) { left: 25%; width: 10px; height: 25px; background-color: #4cc9f0; animation-duration: 4.5s; animation-delay: 3s; }
+        .confetti:nth-child(6) { left: 30%; width: 12px; height: 12px; background-color: #ffd700; animation-duration: 5.5s; animation-delay: 1.5s; }
+        .confetti:nth-child(7) { left: 35%; width: 9px; height: 18px; border-radius: 50%; background-color: #43aa8b; animation-duration: 3s; animation-delay: 4s; }
+        .confetti:nth-child(8) { left: 40%; width: 14px; height: 14px; background-color: #f72585; animation-duration: 7s; animation-delay: 0.8s; }
+        .confetti:nth-child(9) { left: 45%; width: 10px; height: 22px; background-color: #7209b7; animation-duration: 4s; animation-delay: 2s; }
+        .confetti:nth-child(10) { left: 50%; width: 10px; height: 10px; border-radius: 50%; background-color: #3a0ca3; animation-duration: 6.5s; animation-delay: 3.5s; }
+        .confetti:nth-child(11) { left: 55%; width: 12px; height: 20px; background-color: #4361ee; animation-duration: 3.8s; animation-delay: 1.2s; }
+        .confetti:nth-child(12) { left: 60%; width: 15px; height: 15px; background-color: #4cc9f0; animation-duration: 5.2s; animation-delay: 2.8s; }
+        .confetti:nth-child(13) { left: 65%; width: 8px; height: 16px; border-radius: 50%; background-color: #ffd700; animation-duration: 4.8s; animation-delay: 4.5s; }
+        .confetti:nth-child(14) { left: 70%; width: 11px; height: 22px; background-color: #43aa8b; animation-duration: 6.2s; animation-delay: 0.3s; }
+        .confetti:nth-child(15) { left: 75%; width: 13px; height: 13px; background-color: #f72585; animation-duration: 4.3s; animation-delay: 1.8s; }
+        .confetti:nth-child(16) { left: 80%; width: 10px; height: 18px; border-radius: 50%; background-color: #7209b7; animation-duration: 5.7s; animation-delay: 3.2s; }
+        .confetti:nth-child(17) { left: 85%; width: 12px; height: 12px; background-color: #3a0ca3; animation-duration: 3.3s; animation-delay: 4.8s; }
+        .confetti:nth-child(18) { left: 90%; width: 14px; height: 24px; background-color: #4361ee; animation-duration: 6.8s; animation-delay: 0.1s; }
+        .confetti:nth-child(19) { left: 95%; width: 9px; height: 18px; border-radius: 50%; background-color: #4cc9f0; animation-duration: 4.1s; animation-delay: 2.2s; }
+        .confetti:nth-child(20) { left: 88%; width: 13px; height: 13px; background-color: #ffd700; animation-duration: 5.4s; animation-delay: 3.7s; }
+        .confetti:nth-child(21) { left: 7%; width: 10px; height: 20px; background-color: #f72585; animation-duration: 4.2s; animation-delay: 1.3s; }
+        .confetti:nth-child(22) { left: 18%; width: 12px; height: 12px; border-radius: 50%; background-color: #7209b7; animation-duration: 5.3s; animation-delay: 2.1s; }
+        .confetti:nth-child(23) { left: 28%; width: 8px; height: 15px; background-color: #3a0ca3; animation-duration: 3.6s; animation-delay: 3.4s; }
+        .confetti:nth-child(24) { left: 38%; width: 15px; height: 15px; border-radius: 50%; background-color: #4361ee; animation-duration: 6.1s; animation-delay: 1.1s; }
+        .confetti:nth-child(25) { left: 48%; width: 10px; height: 25px; background-color: #4cc9f0; animation-duration: 4.6s; animation-delay: 4.1s; }
+        .confetti:nth-child(26) { left: 58%; width: 12px; height: 12px; background-color: #ffd700; animation-duration: 5.6s; animation-delay: 2.3s; }
+        .confetti:nth-child(27) { left: 68%; width: 9px; height: 18px; border-radius: 50%; background-color: #43aa8b; animation-duration: 3.1s; animation-delay: 0s; }
+        .confetti:nth-child(28) { left: 78%; width: 14px; height: 14px; background-color: #f72585; animation-duration: 7.2s; animation-delay: 1.9s; }
+        .confetti:nth-child(29) { left: 82%; width: 10px; height: 22px; background-color: #7209b7; animation-duration: 4.4s; animation-delay: 3.9s; }
+        .confetti:nth-child(30) { left: 92%; width: 10px; height: 10px; border-radius: 50%; background-color: #3a0ca3; animation-duration: 6.6s; animation-delay: 4.3s; }
+
+
+        @media (max-width: 992px) { /* Adjusted breakpoint for new admin tab */
+            .nav-tabs { flex-direction: column; max-width: 800px; }
+            .tab-btn { font-size: 0.9rem; padding: 12px 20px; }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .voter-profile { top: 10px; right: 10px; }
+            .panel-choice-container { flex-direction: column; } /* Stack panel buttons vertically on small screens */
+            .panel-choice-btn { width: 180px; height: 180px; font-size: 1.1rem; }
+            .panel-choice-btn i { font-size: 2rem; }
+            .election-settings-buttons { flex-direction: column; } /* Stack quick set buttons vertically */
+            .election-settings-buttons .vote-btn { width: 100%; }
+        }
+
+        .election-settings-group {
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            background-color: #fcfcfc;
+        }
+
+        .election-settings-group h3 {
+            font-size: 1.3rem;
+            color: var(--secondary);
+            margin-bottom: 15px;
+            border-bottom: 1px dashed #e0e0e0;
+            padding-bottom: 10px;
+        }
+
+        .election-settings-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .election-settings-buttons .vote-btn {
+            width: auto;
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            margin-top: 0; /* Override default margin-top */
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1><i class="fas fa-vote-yea"></i> VoteSecure</h1>
+                <p class="subtitle">Advanced Online Voting System</p>
+            </div>
+
+            <div class="voter-profile" id="voter-profile" style="display: none;">
+                <button class="profile-btn" id="profile-toggle">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="profile-name-btn">Voter</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="profile-dropdown" id="profile-dropdown">
+                    <div class="profile-item">
+                        <div class="profile-info">
+                            <div class="profile-name" id="dropdown-name">Voter Name</div>
+                            <div class="profile-details" id="dropdown-dob">DOB: DD-MM-YYYY</div>
+                            <div class="profile-details" id="dropdown-voter-id">Voter ID: ABC1234567</div>
+                        </div>
+                    </div>
+                    <div class="profile-item" id="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </div>
+                </div>
+            </div>
+
+            <div class="voter-profile" id="admin-profile" style="display: none;">
+                <button class="profile-btn" id="admin-profile-toggle">
+                    <i class="fas fa-user-shield"></i>
+                    <span id="admin-profile-name-btn">Admin</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="profile-dropdown" id="admin-profile-dropdown">
+                     <div class="profile-item">
+                        <div class="profile-info">
+                            <div class="profile-name" id="admin-dropdown-name">Admin Name</div>
+                            <div class="profile-details" id="admin-dropdown-voter-id">Voter ID: ADM1234567</div>
+                        </div>
+                    </div>
+                    <div class="profile-item" id="admin-logout-btn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main>
+             <div id="landing-page" class="tab-content active">
+                 <div class="card" style="text-align: center;">
+                    <h2 class="card-title" style="text-align: center;">Welcome to VoteSecure</h2>
+                    <p style="margin-bottom: 20px;">Please select your panel to proceed.</p>
+                    <div class="panel-choice-container">
+                        <button class="panel-choice-btn" id="show-voter-panel-btn">
+                            <i class="fas fa-user"></i>
+                            Voter Panel
+                        </button>
+                        <button class="panel-choice-btn" id="show-admin-panel-btn">
+                            <i class="fas fa-user-shield"></i>
+                            Admin Panel
+                        </button>
+                    </div>
+
+                    </div>
+            </div>
+
+            <div id="voter-panel-choice" class="tab-content">
+                <div class="card">                     <div class="card-header">
+                        <h2 class="card-title">Voter Access</h2>
+                        <button class="vote-btn" style="width: auto; background: var(--gray);" id="back-to-landing-voter-choice">Back</button>
+                    </div>
+                    <p style="margin-bottom: 30px; text-align: center;">Please choose to Login if already registered, or Register as a new voter.</p>
+                    <div id="voter-panel-choice-container">
+                        <button class="voter-choice-btn" id="show-voter-login-btn"><i class="fas fa-sign-in-alt"></i> Voter Login</button>
+                        <button class="voter-choice-btn" id="show-voter-register-btn"><i class="fas fa-user-plus"></i> Voter Register</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="voter-login" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Voter Login</h2>
+                        <button class="vote-btn" style="width: auto;" id="back-to-voter-choice-login">Back</button>
+                    </div>
+                    <p>Please log in with your registered details to access the voting system.</p>
+                    <div class="election-schedule" id="voter-election-schedule"></div>
+
+                    <div class="form-group">
+                        <label for="login-voter-id">Voter ID </label>
+                        <input type="text" id="login-voter-id" placeholder="e.g., ABC1234567" maxlength="10">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-passcode">Security Passcode</label>
+                        <input type="password" id="login-passcode" placeholder="Enter 4-digit passcode" maxlength="4">
+                    </div>
+                    <button id="login-btn" class="vote-btn">Login & Verify</button>
+
+                    <p style="margin-top: 15px; text-align: center;"><a href="#" id="go-to-register">Don't have an account? Register Here.</a></p>
+                </div>
+            </div>
+
+            <div id="voter-register" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Voter Registration</h2>
+                        <button class="vote-btn" style="width: auto;" id="back-to-voter-choice-register">Back</button>
+                    </div>
+                    <p>Register your details to become an eligible voter.</p>
+
+                    <div class="form-group">
+                        <label for="register-voter-name">Full Name</label>
+                        <input type="text" id="register-voter-name" placeholder="Enter your full name">
+                    </div>
+                    <div class="form-group">
+                        <label for="register-voter-dob">Date of Birth </label>
+                        <input type="text" id="register-voter-dob" placeholder="DD-MM-YYYY" maxlength="10">
+                    </div>
+                    <div class="form-group">
+                        <label for="register-voter-id">Voter ID </label>
+                        <input type="text" id="register-voter-id" placeholder="e.g., ABC1234567" maxlength="10">
+                    </div>
+                    <div class="form-group">
+                        <label for="register-passcode">Security Passcode</label>
+                        <input type="password" id="register-passcode" placeholder="Create 4-digit passcode" maxlength="4">
+                    </div>
+                    <button id="register-btn" class="vote-btn">Register</button>
+
+                </div>
+            </div>
+
+            <div id="admin-login" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Admin Login</h2>
+                        <button class="vote-btn" style="width: auto;" id="back-to-landing-admin">Back</button>
+                    </div>
+                    <div class="form-group">
+                        <label for="admin-name">Admin Name</label>
+                        <input type="text" id="admin-name" placeholder="Enter admin name">
+                    </div>
+                    <div class="form-group">
+                        <label for="admin-voter-id">Admin Voter ID</label>
+                        <input type="text" id="admin-voter-id" placeholder="e.g., ADM1234567">
+                    </div>
+                    <div class="form-group">
+                        <label for="admin-email">Admin Email ID</label>
+                        <input type="email" id="admin-email" placeholder="admin@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="admin-password">Password</label>
+                        <input type="password" id="admin-password" placeholder="Enter password">
+                    </div>
+                    <button id="admin-login-btn" class="vote-btn">Login as Admin</button>
+                </div>
+            </div>
+
+            <div id="admin-dashboard" class="tab-content">
+                <nav>
+                    <div class="nav-tabs">
+                        <button class="tab-btn admin-tab-btn active" data-tab="admin-main"><i class="fas fa-tachometer-alt"></i> Dashboard</button>
+                        <button class="tab-btn admin-tab-btn" data-tab="admin-voted-list"><i class="fas fa-user-check"></i> Voters List</button>
+                        <button class="tab-btn admin-tab-btn" data-tab="admin-settings"><i class="fas fa-cog"></i> Election Settings</button>
+                        <button class="tab-btn admin-tab-btn" data-tab="admin-results"><i class="fas fa-chart-bar"></i> Live Results</button>
+                        <button class="tab-btn admin-tab-btn" data-tab="admin-final-result"><i class="fas fa-trophy"></i> Final Result</button>
+                    </div>
+                </nav>
+
+                <div class="admin-tab-content active" id="admin-main">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Website Registered Members</h2>
+                            <button class="download-btn" id="download-registered-voters-btn"><i class="fas fa-download"></i> Download Full List</button>
+                        </div>
+                        <div class="verified-voters-list" id="registered-voters-list"></div>
+                    </div>
+                </div>
+
+                <div class="admin-tab-content" id="admin-voted-list">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Voter Activity (Logged-In Users)</h2>
+                            <button class="download-btn" id="download-voted-voters-btn"><i class="fas fa-download"></i> Download List</button>
+                        </div>
+                        <div class="verified-voters-list" id="voted-voters-list"></div>
+                    </div>
+                </div>
+
+                <div class="admin-tab-content" id="admin-settings">
+                    <div class="card">
+                        <h2 class="card-title">Set Election Schedule</h2>
+                        <div class="election-schedule" id="admin-election-schedule-display"></div>
+
+                        <div class="election-settings-group">
+                            <h3><i class="fas fa-calendar-alt"></i> Manual Date & Time Setup</h3>
+                            <div class="form-group">
+                                <label for="election-start">Election Start Time</label>
+                                <input type="datetime-local" id="election-start">
+                            </div>
+                            <div class="form-group">
+                                <label for="election-end">Election End Time</label>
+                                <input type="datetime-local" id="election-end">
+                            </div>
+                             <div class="election-settings-buttons">
+                                <button id="save-election-settings-btn" class="vote-btn">Save Manual Settings</button>
+                                <button id="clear-manual-settings-btn" class="vote-btn" style="background: var(--danger);"> <i class="fas fa-times-circle"></i> Clear Manual Dates
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="election-settings-group">
+                            <h3><i class="fas fa-clock"></i> Quick Set to Current Time</h3>
+                            <div class="election-settings-buttons">
+                                <button id="start-election-now-btn" class="vote-btn quick-set-btn">
+                                    <i class="fas fa-play-circle"></i> Start Election Now
+                                </button>
+                                <button id="end-election-now-btn" class="vote-btn quick-set-btn">
+                                    <i class="fas fa-stop-circle"></i> End Election Now
+                                </button>
+                                <button id="clear-quick-settings-btn" class="vote-btn quick-set-btn" style="background: var(--danger);">
+                                    <i class="fas fa-times-circle"></i> Clear Quick Schedule
+                                </button>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+
+                <div class="admin-tab-content" id="admin-results">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Live Election Results</h2>
+                            <div>
+                                <button class="download-btn" id="admin-download-records-btn"><i class="fas fa-download"></i> Download Records</button>
+                                <button class="refresh-btn" id="admin-refresh-results"><i class="fas fa-sync-alt"></i> Refresh</button>
+                            </div>
+                        </div>
+                        <div id="admin-results-container"></div>
+                        <div style="margin-top: 30px; text-align: center;">
+                            <h3>Total Votes Cast: <span id="admin-total-votes">0</span></h3>
+                        </div>
+                        <h3 class="card-title" style="margin-top: 40px; text-align: center; border-top: 1px solid #eee; padding-top: 25px;">Individual Vote Counts</h3>
+                        <div class="individual-results-container" id="admin-individual-results"></div>
+                    </div>
+                </div>
+
+                <div class="admin-tab-content" id="admin-final-result">
+                    <div class="card">
+                         <div class="card-header">
+                            <h2 class="card-title">Final Election Outcome</h2>
+                        </div>
+                        <div id="final-results-content">
+                            </div>
+                        <div id="admin-result-status-message"></div>
+                        <button id="announce-result-btn" class="vote-btn" style="background: var(--success); margin-top: 20px;" disabled>Announce Result</button>
+                        <button id="remove-result-btn" class="vote-btn" style="background: var(--danger); margin-top: 10px; display: none;">Remove Result Announcement</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="vote" class="tab-content">
+                <nav>
+                    <div class="nav-tabs">
+                        <button class="tab-btn voter-main-tab-btn active" data-tab="vote-panel"><i class="fas fa-vote-yea"></i> Cast Your Vote</button>
+                        <button class="tab-btn voter-main-tab-btn" data-tab="results"><i class="fas fa-chart-bar"></i> Live Results</button>
+                        <button class="tab-btn voter-main-tab-btn" data-tab="final-result"><i class="fas fa-trophy"></i> Final Result</button>
+                        <button class="tab-btn voter-main-tab-btn" data-tab="security"><i class="fas fa-shield-alt"></i> Election Security</button>
+                    </div>
+                </nav>
+                <div class="election-header">
+                    <h2 class="election-title">Tamilnadu State Election 2026</h2>
+                    <div class="election-schedule" id="main-election-schedule"></div>
+                </div>
+                <div class="voter-tab-content active" id="vote-panel">
+                     <div class="card">
+                        <div class="card-header"><h2 class="card-title">Candidates</h2></div>
+                        <div class="voting-options"></div>
+                    </div>
+                </div>
+                <div class="voter-tab-content" id="results">
+                     <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Live Election Results</h2>
+                            <div>
+                                <button class="download-btn" id="download-records-btn"><i class="fas fa-download"></i> Download Records</button>
+                                <button class="refresh-btn" id="refresh-results"><i class="fas fa-sync-alt"></i> Refresh</button>
+                            </div>
+                        </div>
+                        <div class="results-container"></div>
+                        <div style="margin-top: 30px; text-align: center;">
+                            <h3>Total Votes Cast: <span id="total-votes">0</span></h3>
+                        </div>
+                        <h3 class="card-title" style="margin-top: 40px; text-align: center; border-top: 1px solid #eee; padding-top: 25px;">Individual Vote Counts</h3>
+                        <div class="individual-results-container" id="individual-results"></div>
+                    </div>
+                </div>
+                <div class="voter-tab-content" id="final-result">
+                    <div class="card">
+                        <div class="card-header">
+                           <h2 class="card-title">Final Election Outcome</h2>
+                       </div>
+                       <div id="voter-final-results-content">
+                           </div>
+                       <div id="voter-result-status-message"></div>
+                   </div>
+                </div>
+                <div class="voter-tab-content" id="security">
+                     <div class="security-panel">
+                        <h2 style="text-align: center; margin-bottom: 30px; color: var(--primary);">Election Security Dashboard</h2>
+
+                        <div class="security-controls">
+                             <div class="security-card">
+                                <div class="security-icon"><i class="fas fa-key"></i></div>
+                                <h3>Passkey Authentication</h3>
+                                <p>Each voter secures their account with a unique 4-digit passkey, ensuring only they can log in.</p>
+                            </div>
+                            <div class="security-card">
+                                <div class="security-icon"><i class="fas fa-shield-alt"></i></div>
+                                <h3>End-to-End Encryption</h3>
+                                <p>All vote data is encrypted from your device to our secure servers, ensuring privacy.</p>
+                            </div>
+                            <div class="security-card">
+                                <div class="security-icon"><i class="fas fa-check-to-slot"></i></div>
+                                <h3>One-Voter-One-Vote</h3>
+                                <p>The system locks your vote after one submission, preventing any possibility of double voting.</p>
+                            </div>
+                        </div>
+                        </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>VoteSecure &copy; 2025 | All Rights Reserved</p>
+        </footer>
+    </div>
+
+    <div class="notification" id="notification">
+        <span id="notification-text"></span>
+    </div>
+
+    <audio id="winner-audio" loop src="tvk_audio.mp3"></audio>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- CONFIGURATION & STATE ---
+            const defaultManualSettings = {
+                startDate: null,
+                endDate: null
+            };
+            const defaultQuickSetSettings = {
+                 startDate: null,
+                 endDate: null
+            };
+
+            // Load saved settings or use defaults
+            let manualSettings = JSON.parse(localStorage.getItem('manualSettings')) || defaultManualSettings;
+            let quickSetSettings = JSON.parse(localStorage.getItem('quickSetSettings')) || defaultQuickSetSettings;
+            let activeSettingMode = localStorage.getItem('activeSettingMode') || 'manual'; // 'manual' or 'quick'
+
+            let voterData = JSON.parse(localStorage.getItem('voterData')) || null;
+            let adminData = JSON.parse(localStorage.getItem('adminData')) || null;
+            let isResultAnnounced = localStorage.getItem('isResultAnnounced') === 'true' || false;
+            let registeredVoters = JSON.parse(localStorage.getItem('registeredVoters')) || [];
+            let verifiedVotersList = JSON.parse(localStorage.getItem('verifiedVotersList')) || [];
+            let votes = JSON.parse(localStorage.getItem('electionVotes')) || { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0 };
+            let totalVotes = parseInt(localStorage.getItem('totalElectionVotes')) || 0;
+
+            const candidates = [
+                { id: 1, name: 'Joseph Vijay TVK',img: 'TVK.jpg' },
+                { id: 2, name: 'M K Stalin DMK',img: 'DMK.png' },
+                { id: 3, name: 'Kamal Haasan MNM',img: 'MNM.jpg' },
+                { id: 4, name: 'E Palaniswami ADMK', img: 'ADMK.jpg' },
+                { id: 5, name: 'Seeman NTK', img: 'NTK.jpg' },
+                { id: 6, name: 'Annamalai BJP',img:'BJP.png' }
+            ];
+            // --- DOM ELEMENTS ---
+            const allMainTabs = document.querySelectorAll('.tab-content');
+            const notification = document.getElementById('notification');
+            const winnerAudio = document.getElementById('winner-audio');
+            const announceBtn = document.getElementById('announce-result-btn'); // Moved for early access
+
+            const electionStartInput = document.getElementById('election-start');
+            const electionEndInput = document.getElementById('election-end');
+            const startElectionNowBtn = document.getElementById('start-election-now-btn');
+            const endElectionNowBtn = document.getElementById('end-election-now-btn');
+            const saveElectionSettingsBtn = document.getElementById('save-election-settings-btn');
+            const clearManualSettingsBtn = document.getElementById('clear-manual-settings-btn');
+            const clearQuickSettingsBtn = document.getElementById('clear-quick-settings-btn');
+
+            const synth = window.speechSynthesis;
+
+            // --- TEMPLATES ---
+            const createCandidateCard = (id, name, imgSrc) => `<div class="option-card" data-option="${id}"><img src="${imgSrc}" alt="${name}" class="option-image"><h3 class="option-title">${name}</h3><button class="vote-btn" data-option="${id}">Vote</button></div>`;
+            const createResultBar = (name, votes, percentage) => `<div class="result-item" style="display: flex; align-items: center; gap: 15px;"><strong style="min-width: 150px;">${name}</strong><div class="result-bar" style="width: ${percentage}%; height: 30px;"></div><div class="result-percentage" style="min-width: 80px; text-align: right;">${votes} votes (${percentage.toFixed(1)}%)</div></div>`;
+            const createIndividualResultCard = (id, name, imgSrc, votes) => `<div class="individual-result-card" data-candidate-id="${id}"><img src="${imgSrc}" alt="${name}" class="individual-result-image"><h4 class="individual-result-name">${name}</h4><p class="individual-result-votes" id="individual-votes-${id}">${votes}</p></div>`;
+
+            const createWinnerCard = (name, imgSrc, votes) => {
+                let confettiHTML = '';
+                for (let i = 0; i < 30; i++) {
+                    confettiHTML += '<div class="confetti"></div>';
+                }
+
+                return `
+                <div class="winner-announcement">
+                    <div class="confetti-container">
+                        ${confettiHTML}
+                    </div>
+                    <h2 class="winner-title"><i class="fas fa-crown"></i> WINNER DECLARED <i class="fas fa-crown"></i></h2>
+                    <img src="${imgSrc}" alt="${name}" class="winner-image">
+                    <h3 class="winner-name">${name}</h3>
+                    <p class="winner-votes"><strong>Final Vote Count:</strong> ${votes}</p>
+                </div>`;
+            }
+
+            // --- HELPER FUNCTIONS ---
+            function getActiveElectionSettings() {
+                return activeSettingMode === 'quick' ? quickSetSettings : manualSettings;
+            }
+
+            function getWinner() {
+                let winnerId = null, maxVotes = -1;
+                Object.keys(votes).forEach(id => {
+                    const currentVotes = votes[id] || 0;
+                    if (currentVotes > maxVotes) {
+                        maxVotes = currentVotes;
+                        winnerId = id;
+                    }
+                });
+                if (winnerId && maxVotes > 0) {
+                    return candidates.find(c => c.id == winnerId);
+                }
+                return null;
+            }
+
+            function showNotification(message, isError = false) {
+                notification.querySelector('#notification-text').textContent = message;
+                notification.className = 'notification';
+                if (isError) notification.classList.add('error');
+                notification.classList.add('show');
+                setTimeout(() => notification.classList.remove('show'), 4000);
+            }
+
+            function switchMainTab(tabId) {
+                allMainTabs.forEach(content => content.classList.remove('active'));
+                document.getElementById(tabId)?.classList.add('active');
+            }
+
+            function formatDateTimeForDisplay(dtString) {
+                if (!dtString) return null;
+                const date = new Date(dtString);
+                if (isNaN(date.getTime())) return null;
+                return date.toLocaleString('en-IN', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true
+                }).replace(',', '');
+            }
+
+            // --- MODIFIED: Reads active settings, populates only manual inputs, handles button states ---
+            function updateElectionScheduleDisplay() {
+                const settingsToUse = getActiveElectionSettings(); // Get current active settings
+
+                const formattedStart = formatDateTimeForDisplay(settingsToUse.startDate);
+                const formattedEnd = formatDateTimeForDisplay(settingsToUse.endDate);
+
+                let scheduleText;
+                let notificationText; // Specific text for notifications
+
+                if (formattedStart && formattedEnd) {
+                    scheduleText = `Starts on ${formattedStart} | Ends on ${formattedEnd}`;
+                    notificationText = scheduleText;
+                } else if (formattedStart && !formattedEnd) {
+                    scheduleText = `Starts on ${formattedStart} | Ends on (Announce soon..)`;
+                    notificationText = scheduleText;
+                } else {
+                    scheduleText = `Date and Time will notify soon`;
+                    notificationText = `Election Period: ${scheduleText}`;
+                }
+
+                // Display based on active settings
+                const scheduleHTML = `<p><i class="fas fa-calendar-alt"></i> <strong>Election Period:</strong> ${scheduleText}</p>`;
+                document.getElementById('voter-election-schedule').innerHTML = scheduleHTML;
+                document.getElementById('main-election-schedule').innerHTML = scheduleHTML;
+                document.getElementById('admin-election-schedule-display').innerHTML = scheduleHTML;
+
+                // Update input fields based on MANUAL settings only (if element exists)
+                if(electionStartInput) {
+                    electionStartInput.value = manualSettings.startDate || '';
+                }
+                if(electionEndInput) {
+                    electionEndInput.value = manualSettings.endDate || '';
+                }
+
+
+                // Update Quick Set button states and colors based on ACTIVE settings
+                const now = new Date();
+                const activeStartDate = settingsToUse.startDate ? new Date(settingsToUse.startDate) : null;
+                const activeEndDate = settingsToUse.endDate ? new Date(settingsToUse.endDate) : null;
+
+                // Check if admin buttons exist before updating
+                if (startElectionNowBtn && endElectionNowBtn) {
+                    // Reset classes first
+                    startElectionNowBtn.classList.remove('started', 'ended');
+                    endElectionNowBtn.classList.remove('started', 'ended');
+                    startElectionNowBtn.disabled = false; // Enable start by default
+                    endElectionNowBtn.disabled = true; // Disable end by default
+
+                    if (activeStartDate && !activeEndDate && now >= activeStartDate) {
+                        // Quick Set started, end pending
+                        startElectionNowBtn.classList.add('started');
+                        endElectionNowBtn.disabled = false;
+                    } else if (activeStartDate && activeEndDate) {
+                        // Both set (manually or quick set)
+                        if (now >= activeStartDate && now <= activeEndDate) { // Active
+                            startElectionNowBtn.classList.add('started');
+                            endElectionNowBtn.disabled = false;
+                        } else if (now > activeEndDate) { // Ended
+                            startElectionNowBtn.classList.remove('started'); // Revert start to grey
+                            endElectionNowBtn.disabled = true; // Disable end button
+                            // Check if Announce button should be enabled
+                            if(announceBtn) announceBtn.disabled = !getWinner();
+                        } else { // Future
+                            startElectionNowBtn.classList.remove('started');
+                            endElectionNowBtn.disabled = true;
+                        }
+                    }
+                }
+
+                return notificationText; // Return text for potential notification use
+            }
+
+
+            function renderFinalResults() {
+                const adminContentEl = document.getElementById('final-results-content');
+                const voterContentEl = document.getElementById('voter-final-results-content');
+                const adminStatusEl = document.getElementById('admin-result-status-message');
+                const voterStatusEl = document.getElementById('voter-result-status-message');
+                const announceBtn = document.getElementById('announce-result-btn');
+                const removeBtn = document.getElementById('remove-result-btn');
+
+                const winner = getWinner();
+                const settingsToUse = getActiveElectionSettings(); // Use active settings
+                const isElectionOver = settingsToUse.endDate && (new Date() > new Date(settingsToUse.endDate));
+
+                // Check if elements exist before manipulating
+                const elementsExist = adminContentEl && voterContentEl && adminStatusEl && voterStatusEl && announceBtn && removeBtn;
+
+                if (isResultAnnounced && winner) {
+                    let finalHTML = createWinnerCard(winner.name, winner.img, votes[winner.id] || 0);
+                    finalHTML += `<h3 class="card-title" style="margin-top: 40px; text-align: center; border-top: 1px solid #eee; padding-top: 25px;">Complete Breakdown</h3>`;
+                    candidates.forEach(c => {
+                        const candidateVotes = votes[c.id] || 0;
+                        const percentage = totalVotes > 0 ? (candidateVotes / totalVotes) * 100 : 0;
+                        finalHTML += createResultBar(c.name, candidateVotes, percentage);
+                    });
+
+                    if (elementsExist) {
+                        adminContentEl.innerHTML = finalHTML;
+                        voterContentEl.innerHTML = finalHTML;
+                        adminStatusEl.style.display = 'none';
+                        voterStatusEl.style.display = 'none';
+                        announceBtn.style.display = 'none';
+                        removeBtn.style.display = 'block';
+                    }
+                } else {
+                    if (elementsExist) {
+                        adminContentEl.innerHTML = '';
+                        voterContentEl.innerHTML = '';
+                        adminStatusEl.style.display = 'block';
+                        voterStatusEl.style.display = 'block';
+                        removeBtn.style.display = 'none';
+                        announceBtn.style.display = 'block';
+
+                        if (isElectionOver) {
+                            const msg = `<div class="result-status-message"><i class="fas fa-gavel"></i> The election has ended. Results are pending announcement by the election committee.</div>`;
+                            adminStatusEl.innerHTML = msg;
+                            voterStatusEl.innerHTML = msg;
+                            announceBtn.disabled = !winner;
+                        } else if (!settingsToUse.startDate || (!settingsToUse.endDate && activeSettingMode === 'manual')) { // Check if *active* settings are incomplete only for manual mode
+                            const msg = `<div class="result-status-message"><i class="fas fa-calendar-times"></i> Election dates are not set yet. Final results cannot be determined.</div>`;
+                            adminStatusEl.innerHTML = msg;
+                            voterStatusEl.innerHTML = msg;
+                            announceBtn.disabled = true;
+                        }
+                        else if (settingsToUse.startDate && !settingsToUse.endDate && activeSettingMode === 'quick') { // Quick set started, end pending
+                            const msg = `<div class="result-status-message"><i class="fas fa-hourglass-start"></i> The election is in progress (Quick Start). End time pending.</div>`;
+                            adminStatusEl.innerHTML = msg;
+                            voterStatusEl.innerHTML = msg;
+                            announceBtn.disabled = true;
+                        }
+                        else { // Election in progress (start and end set)
+                            const msg = `<div class="result-status-message"><i class="fas fa-hourglass-half"></i> The election is still in progress. Final results will be available after the election ends.</div>`;
+                            adminStatusEl.innerHTML = msg;
+                            voterStatusEl.innerHTML = msg;
+                            announceBtn.disabled = true;
+                        }
+                    }
+                }
+            }
+
+            function updateLiveResultsUI(isAdmin = false) {
+                const totalVotesElId = isAdmin ? 'admin-total-votes' : 'total-votes';
+                const totalVotesEl = document.getElementById(totalVotesElId);
+                if (totalVotesEl) {
+                    totalVotesEl.textContent = totalVotes;
+                }
+
+                const resultsContainerSelector = isAdmin ? '#admin-results-container' : '.results-container';
+                const individualResultsSelector = isAdmin ? '#admin-individual-results' : '#individual-results';
+
+                const resultsContainer = document.querySelector(resultsContainerSelector);
+                if (!resultsContainer) return; // Exit if container not found
+
+                resultsContainer.innerHTML = '';
+
+                const currentWinner = getWinner();
+
+                candidates.forEach(candidate => {
+                    const candidateVotes = votes[candidate.id] || 0;
+                    const percentage = totalVotes > 0 ? (candidateVotes / totalVotes) * 100 : 0;
+                    resultsContainer.innerHTML += createResultBar(candidate.name, candidateVotes, percentage);
+
+                    const individualCardEl = document.querySelector(`${individualResultsSelector} [data-candidate-id="${candidate.id}"]`);
+                    const individualVotesEl = document.querySelector(`${individualResultsSelector} #individual-votes-${candidate.id}`);
+
+                    if (individualVotesEl) {
+                        individualVotesEl.textContent = candidateVotes;
+                    }
+                     if (individualCardEl) {
+                        if (currentWinner && currentWinner.id == candidate.id) {
+                             individualCardEl.classList.add('is-winner');
+                        } else {
+                             individualCardEl.classList.remove('is-winner');
+                        }
+                    }
+                });
+            }
+
+
+            function populateContent() {
+                const votingOptionsEl = document.querySelector('#vote .voting-options');
+                if (votingOptionsEl) {
+                    votingOptionsEl.innerHTML = candidates.map(c => createCandidateCard(c.id, c.name, c.img)).join('');
+                }
+                
+                const individualResultsEl = document.getElementById('individual-results');
+                if (individualResultsEl) {
+                    individualResultsEl.innerHTML = candidates.map(c => createIndividualResultCard(c.id, c.name, c.img, votes[c.id] || 0)).join('');
+                }
+
+                const adminIndividualResultsEl = document.getElementById('admin-individual-results');
+                if (adminIndividualResultsEl) {
+                    adminIndividualResultsEl.innerHTML = candidates.map(c => createIndividualResultCard(c.id, c.name, c.img, votes[c.id] || 0)).join('');
+                }
+                
+                document.querySelectorAll('.vote-btn[data-option]').forEach(button => button.addEventListener('click', handleVoteClick));
+            }
+
+            function updateVoteButtonsState() {
+                const voterRecord = verifiedVotersList.find(v => v.voterId === voterData?.voterId);
+                const hasVoted = voterRecord ? voterRecord.hasVoted : false;
+                const votedFor = voterRecord ? voterRecord.votedFor : null;
+
+                const now = new Date();
+                const settingsToUse = getActiveElectionSettings(); // Use active settings
+                const electionStartDate = settingsToUse.startDate ? new Date(settingsToUse.startDate) : null;
+                const electionEndDate = settingsToUse.endDate ? new Date(settingsToUse.endDate) : null;
+
+                let electionState = "pending";
+                if (electionStartDate && electionEndDate) {
+                    if (now >= electionStartDate && now <= electionEndDate) electionState = "active";
+                    else if (now < electionStartDate) electionState = "upcoming";
+                    else if (now > electionEndDate) electionState = "over";
+                } else if (electionStartDate && !electionEndDate) {
+                    if (now >= electionStartDate) electionState = "active_no_end";
+                    else electionState = "upcoming";
+                }
+
+                document.querySelectorAll('.vote-btn[data-option]').forEach(btn => {
+                    btn.className = 'vote-btn';
+                    switch(electionState) {
+                        case "pending":
+                             btn.disabled = true;
+                             btn.innerHTML = 'Schedule Pending';
+                             btn.classList.add('access-denied');
+                             break;
+                        case "over":
+                            btn.disabled = true;
+                            btn.innerHTML = 'Voting Closed';
+                            btn.classList.add('access-denied');
+                            break;
+                        case "upcoming":
+                            btn.disabled = true;
+                            btn.innerHTML = 'Voting Not Started';
+                            btn.classList.add('access-denied');
+                            break;
+                         case "active":
+                         case "active_no_end":
+                            if (hasVoted) {
+                                btn.disabled = true;
+                                if (btn.dataset.option == votedFor) {
+                                    btn.innerHTML = '<i class="fas fa-check-circle"></i> Voted';
+                                    btn.classList.add('voted-for');
+                                } else {
+                                    btn.innerHTML = 'Vote';
+                                }
+                            } else {
+                                btn.disabled = false;
+                                btn.innerHTML = 'Vote';
+                            }
+                            break;
+                         default:
+                              btn.disabled = true;
+                              btn.innerHTML = 'Vote';
+                              btn.classList.add('access-denied');
+                    }
+                });
+            }
+
+
+            function handleVoteClick(e) {
+                const settingsToUse = getActiveElectionSettings(); // Use active settings
+                const electionStartDate = settingsToUse.startDate ? new Date(settingsToUse.startDate) : null;
+                const electionEndDate = settingsToUse.endDate ? new Date(settingsToUse.endDate) : null;
+                const now = new Date();
+
+                const isProperlyScheduled = electionStartDate && electionEndDate;
+                const isQuickStarted = electionStartDate && !electionEndDate && now >= electionStartDate;
+
+                if (!isProperlyScheduled && !isQuickStarted) return showNotification('Election schedule is not set or not active yet.', true);
+
+                if (isProperlyScheduled) {
+                    if (now < electionStartDate) return showNotification('The election has not started yet.', true);
+                    if (now > electionEndDate) return showNotification('The election period has ended. Voting is closed.', true);
+                }
+
+                if (!voterData) return showNotification('Please log in first.', true);
+
+                const voterRecord = verifiedVotersList.find(v => v.voterId === voterData.voterId);
+                if (!voterRecord) return showNotification('Error: Voter record not found. Please re-login.', true);
+                if (voterRecord.hasVoted) return showNotification('You have already cast your vote.', true);
+
+                const optionId = e.target.dataset.option;
+                if (!votes[optionId]) {
+                    votes[optionId] = 0;
+                }
+                votes[optionId]++;
+                totalVotes++;
+
+                voterRecord.hasVoted = true;
+                voterRecord.votedFor = optionId;
+                localStorage.setItem('verifiedVotersList', JSON.stringify(verifiedVotersList));
+                localStorage.setItem('electionVotes', JSON.stringify(votes));
+                localStorage.setItem('totalElectionVotes', totalVotes.toString());
+
+                try {
+                    const candidate = candidates.find(c => c.id == optionId);
+                    if (candidate) {
+                        const textToSpeak = `You voted for ${candidate.name}`;
+                        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+                        utterance.lang = 'en-US';
+                        synth.speak(utterance);
+                    }
+                } catch (err) {
+                    console.error("Speech synthesis failed", err);
+                }
+
+                updateVoteButtonsState();
+                updateLiveResultsUI();
+                updateLiveResultsUI(true);
+                showNotification('Your vote has been cast successfully!');
+            }
+
+
+            function handleVoterLogout() {
+                synth.cancel();
+                voterData = null;
+                localStorage.removeItem('voterData');
+                document.getElementById('voter-profile').style.display = 'none';
+                switchMainTab('landing-page');
+                ['login-voter-id', 'login-passcode'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if(el) el.value = '';
+                });
+                showNotification('You have been logged out.');
+            }
+
+            function handleAdminLogout() {
+                synth.cancel();
+                adminData = null;
+                localStorage.removeItem('adminData');
+                document.getElementById('admin-profile').style.display = 'none';
+                switchMainTab('landing-page');
+                ['admin-name', 'admin-voter-id', 'admin-email', 'admin-password'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if(el) el.value = '';
+                });
+                showNotification('Admin logged out.');
+            }
+
+            function renderAllRegisteredVoters() {
+                const listEl = document.getElementById('registered-voters-list');
+                if (!listEl) return;
+                if (registeredVoters.length > 0) {
+                    listEl.innerHTML = registeredVoters.map(rv => {
+                        const status = 'Verified';
+                        const statusClass = 'verified';
+                        return `<div class="voter-list-item"><div><strong>${rv.name}</strong><br><small>${rv.voterId}</small></div><span class="voter-status ${statusClass}">${status}</span></div>`;
+                    }).join('');
+                } else {
+                    listEl.innerHTML = '<p style="text-align: center; color: var(--gray);">No voters have registered yet.</p>';
+                }
+            }
+
+            function renderVerifiedVotersList() {
+                const listEl = document.getElementById('voted-voters-list');
+                if (!listEl) return;
+                if (verifiedVotersList.length > 0) {
+                    listEl.innerHTML = verifiedVotersList.map(voter => {
+                        const status = voter.hasVoted ? 'Voted' : 'Not Voted';
+                        const statusClass = voter.hasVoted ? 'voted' : 'not-voted';
+                        return `<div class="voter-list-item"><div><strong>${voter.name}</strong><br><small>${voter.voterId}</small></div><span class="voter-status ${statusClass}">${status}</span></div>`;
+                    }).join('');
+                } else {
+                    listEl.innerHTML = '<p style="text-align: center; color: var(--gray);">No voters have logged in to the system yet.</p>';
+                }
+            }
+
+            // --- UPDATED: Saves only manual settings and sets mode ---
+            function saveManualElectionSettings() {
+                const newStartDate = electionStartInput.value;
+                const newEndDate = electionEndInput.value;
+
+                if (!newStartDate || !newEndDate) return showNotification('Please select both start and end dates for manual setup.', true);
+                if (new Date(newStartDate) >= new Date(newEndDate)) return showNotification('Manual End date must be after the start date.', true);
+
+                manualSettings = { startDate: newStartDate, endDate: newEndDate };
+                activeSettingMode = 'manual'; // Set mode to manual
+
+                localStorage.setItem('manualSettings', JSON.stringify(manualSettings));
+                localStorage.setItem('activeSettingMode', activeSettingMode);
+
+                const notificationText = updateElectionScheduleDisplay();
+                showNotification(`Election schedule updated: ${notificationText}`);
+                updateVoteButtonsState();
+                renderFinalResults();
+            }
+
+            // --- UPDATED: Saves quick set settings, sets mode, handles notifications ---
+            function saveQuickSetElectionSettings(startDate, endDate) {
+                 // Determine notification based on state
+                 let notificationOverride;
+                 const formattedStart = formatDateTimeForDisplay(startDate);
+                 const formattedEnd = formatDateTimeForDisplay(endDate);
+
+                 if (startDate && !endDate) {
+                    notificationOverride = `Election Period: Starts on ${formattedStart} | Ends on (Announce soon..)`;
+                 } else if (startDate && endDate) {
+                    notificationOverride = `Election Period: Starts on ${formattedStart} | Ends on ${formattedEnd}`;
+                 } else { // Cleared state
+                     notificationOverride = "Election Period: Date and Time will notify soon";
+                 }
+
+                quickSetSettings = { startDate: startDate, endDate: endDate };
+                activeSettingMode = 'quick'; // Set mode to quick
+
+                localStorage.setItem('quickSetSettings', JSON.stringify(quickSetSettings));
+                localStorage.setItem('activeSettingMode', activeSettingMode);
+
+                updateElectionScheduleDisplay(); // Update display based on new active settings
+
+                showNotification(notificationOverride); // Show the specific notification
+                updateVoteButtonsState();
+                renderFinalResults();
+            }
+
+
+            function initializeApp() {
+                // Load all relevant states
+                manualSettings = JSON.parse(localStorage.getItem('manualSettings')) || defaultManualSettings;
+                quickSetSettings = JSON.parse(localStorage.getItem('quickSetSettings')) || defaultQuickSetSettings;
+                activeSettingMode = localStorage.getItem('activeSettingMode') || 'manual';
+                isResultAnnounced = localStorage.getItem('isResultAnnounced') === 'true' || false;
+                registeredVoters = JSON.parse(localStorage.getItem('registeredVoters')) || [];
+                verifiedVotersList = JSON.parse(localStorage.getItem('verifiedVotersList')) || [];
+                votes = JSON.parse(localStorage.getItem('electionVotes')) || { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0 };
+                totalVotes = parseInt(localStorage.getItem('totalElectionVotes')) || 0;
+
+                populateContent();
+                updateElectionScheduleDisplay(); // Call this FIRST
+
+                voterData = JSON.parse(localStorage.getItem('voterData')) || null;
+                adminData = JSON.parse(localStorage.getItem('adminData')) || null;
+
+                if (adminData) {
+                    const adminProfileEl = document.getElementById('admin-profile');
+                    adminProfileEl.style.display = 'block';
+                    document.getElementById('admin-profile-name-btn').textContent = adminData.name;
+                    document.getElementById('admin-dropdown-name').textContent = adminData.name;
+                    document.getElementById('admin-dropdown-voter-id').textContent = `Voter ID: ${adminData.voterId}`;
+                    renderAllRegisteredVoters();
+                    renderVerifiedVotersList();
+                    updateLiveResultsUI(true);
+                    renderFinalResults();
+                    switchMainTab('admin-dashboard');
+                } else if (voterData) {
+                    const voterProfileEl = document.getElementById('voter-profile');
+                    voterProfileEl.style.display = 'block';
+                    document.getElementById('profile-name-btn').textContent = voterData.name.split(' ')[0];
+                    document.getElementById('dropdown-name').textContent = voterData.name;
+                    document.getElementById('dropdown-dob').textContent = `DOB: ${voterData.dob}`;
+                    document.getElementById('dropdown-voter-id').textContent = `Voter ID: ${voterData.voterId}`;
+                    switchMainTab('vote');
+                    updateVoteButtonsState();
+                    updateLiveResultsUI();
+                    renderFinalResults();
+                } else {
+                    switchMainTab('landing-page');
+                }
+            }
+
+            function downloadPDF(title, head, body, filename) {
+                try {
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF();
+                    doc.setFontSize(18);
+                    doc.text(title, 14, 22);
+                    doc.autoTable({
+                        head: head,
+                        body: body,
+                        startY: 30,
+                        theme: 'grid',
+                        headStyles: { fillColor: [67, 97, 238] },
+                        styles: { fontSize: 10, cellPadding: 2.5 },
+                    });
+                    doc.save(filename);
+                    showNotification('PDF download started.');
+                } catch (e) {
+                    console.error(e);
+                    showNotification('Error generating PDF. See console for details.', true);
+                }
+            }
+
+            function handleDownloadRecords() {
+                const title = 'Election Voting Records';
+                const head = [['Candidate Name', 'Party', 'Votes']];
+                const body = candidates.map(c => [c.name, c.name.split(' ').pop(), votes[c.id] || 0]);
+                downloadPDF(title, head, body, 'election_voting_records.pdf');
+            }
+
+            function handleDownloadRegisteredVoters() {
+                const title = 'Website Registered Members';
+                const head = [['Voter Name', 'Date of Birth', 'Voter ID', 'Passcode', 'Register Status']];
+                const body = registeredVoters.map(rv => {
+                    const status = 'Verified';
+                    const passcode = rv.passcode || 'N/A';
+                    return [rv.name, rv.dob, rv.voterId, passcode, status];
+                });
+                downloadPDF(title, head, body, 'Registered_Members.pdf');
+            }
+
+            function handleDownloadVotedVoters() {
+                const title = 'Voter Activity (Logged-In Users)';
+                const head = [['Voter Name', 'Voter ID', 'Voting Status', 'Voted For Candidate']];
+                const body = verifiedVotersList
+                    .map(v => {
+                        const status = v.hasVoted ? 'Voted' : 'Not Voted';
+                        let candidateName = 'N/A';
+                        if (v.hasVoted && v.votedFor) {
+                            const candidate = candidates.find(c => c.id == v.votedFor);
+                            candidateName = candidate ? candidate.name : 'Unknown ID: ' + v.votedFor;
+                        }
+                        return [v.name, v.voterId, status, candidateName];
+                    });
+                downloadPDF(title, head, body, 'Voters_list.pdf');
+            }
+
+            function getCurrentDateTimeLocal() {
+                const now = new Date();
+                const offset = now.getTimezoneOffset() * 60000;
+                const localISOTime = (new Date(now - offset)).toISOString().slice(0, 16);
+                return localISOTime;
+            }
+
+            // --- EVENT LISTENERS (safe-guarded with null checks) ---
+
+            document.getElementById('login-btn')?.addEventListener('click', () => {
+                const voterId = document.getElementById('login-voter-id').value.trim().toUpperCase();
+                const passcode = document.getElementById('login-passcode').value.trim();
+
+                if (!/^[A-Z]{3}\d{7}$/.test(voterId) || !/^\d{4}$/.test(passcode)) {
+                    return showNotification('Please enter a valid Voter ID (3 letters, 7 numbers) and 4-digit Passcode.', true);
+                }
+
+                const registeredVoter = registeredVoters.find(v => v.voterId === voterId && v.passcode === passcode);
+
+                if (!registeredVoter) {
+                    return showNotification("User not found or invalid credentials. Please register first.", true);
+                }
+
+                let verifiedRecord = verifiedVotersList.find(v => v.voterId === voterId);
+                if (!verifiedRecord) {
+                    verifiedRecord = {
+                        name: registeredVoter.name,
+                        voterId: registeredVoter.voterId,
+                        hasVoted: false,
+                        votedFor: null
+                    };
+                    verifiedVotersList.push(verifiedRecord);
+                    localStorage.setItem('verifiedVotersList', JSON.stringify(verifiedVotersList));
+                }
+
+                voterData = { name: registeredVoter.name, dob: registeredVoter.dob, voterId: registeredVoter.voterId };
+                localStorage.setItem('voterData', JSON.stringify(voterData));
+
+                initializeApp();
+                showNotification(`Welcome, ${voterData.name.split(' ')[0]}! Login successful.`, false);
+            });
+
+            document.getElementById('register-btn')?.addEventListener('click', () => {
+                const name = document.getElementById('register-voter-name').value.trim();
+                const dob = document.getElementById('register-voter-dob').value.trim();
+                const voterId = document.getElementById('register-voter-id').value.trim().toUpperCase();
+                const passcode = document.getElementById('register-passcode').value.trim();
+
+                if (!name || !/^\d{2}-\d{2}-\d{4}$/.test(dob) || !/^[A-Z]{3}\d{7}$/.test(voterId) || !/^\d{4}$/.test(passcode)) {
+                    return showNotification('Please fill all fields correctly. DOB: DD-MM-YYYY. Voter ID: 3 letters, 7 numbers. Passcode: 4 numbers.', true);
+                }
+
+                if (registeredVoters.some(v => v.voterId === voterId)) {
+                    return showNotification(`Voter ID ${voterId} is already registered. Please login.`, true);
+                }
+
+                registeredVoters.push({ name, dob, voterId, passcode });
+                localStorage.setItem('registeredVoters', JSON.stringify(registeredVoters));
+
+                ['register-voter-name', 'register-voter-dob', 'register-voter-id', 'register-passcode'].forEach(id => {
+                     const el = document.getElementById(id);
+                     if(el) el.value = '';
+                });
+
+                showNotification('Registration successful! You can now log in.', false);
+                switchMainTab('voter-login');
+            });
+
+
+            document.getElementById('show-voter-panel-btn')?.addEventListener('click', () => switchMainTab('voter-panel-choice'));
+            document.getElementById('show-admin-panel-btn')?.addEventListener('click', () => switchMainTab('admin-login'));
+
+            document.getElementById('back-to-landing-voter-choice')?.addEventListener('click', () => switchMainTab('landing-page'));
+            document.getElementById('show-voter-login-btn')?.addEventListener('click', () => switchMainTab('voter-login'));
+            document.getElementById('show-voter-register-btn')?.addEventListener('click', () => switchMainTab('voter-register'));
+
+            document.getElementById('back-to-voter-choice-login')?.addEventListener('click', () => switchMainTab('voter-panel-choice'));
+            document.getElementById('back-to-voter-choice-register')?.addEventListener('click', () => switchMainTab('voter-panel-choice'));
+            document.getElementById('go-to-register')?.addEventListener('click', (e) => { e.preventDefault(); switchMainTab('voter-register'); });
+
+            document.getElementById('back-to-landing-admin')?.addEventListener('click', () => switchMainTab('landing-page'));
+
+            document.getElementById('admin-login-btn')?.addEventListener('click', () => {
+                const name = document.getElementById('admin-name').value.trim();
+                const voterId = document.getElementById('admin-voter-id').value.trim().toUpperCase();
+                const password = document.getElementById('admin-password').value;
+                if (name === "Admin" && voterId === "ADM1234567" && password === "admin123") {
+                    adminData = { name, voterId };
+                    localStorage.setItem('adminData', JSON.stringify(adminData));
+                    initializeApp();
+                    showNotification('Admin login successful!');
+                } else {
+                    showNotification('Invalid admin credentials.', true);
+                }
+            });
+
+            document.querySelectorAll('.voter-main-tab-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    winnerAudio.pause();
+                    winnerAudio.currentTime = 0;
+                    synth.cancel();
+
+                    document.querySelectorAll('.voter-main-tab-btn, .voter-tab-content').forEach(el => el.classList.remove('active'));
+                    button.classList.add('active');
+                    const tabEl = document.getElementById(button.dataset.tab);
+                    if (tabEl) tabEl.classList.add('active');
+
+                    if(button.dataset.tab === 'results') updateLiveResultsUI();
+
+                    if(button.dataset.tab === 'final-result') {
+                        renderFinalResults();
+                        const winner = getWinner();
+                        if (isResultAnnounced && winner && winner.name === 'Joseph Vijay TVK') {
+                            winnerAudio.play().catch(e => console.error("Audio play failed:", e));
+                        }
+                    }
+                });
+            });
+
+            document.querySelectorAll('.admin-tab-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    winnerAudio.pause();
+                    winnerAudio.currentTime = 0;
+                    synth.cancel();
+
+                    document.querySelectorAll('.admin-tab-btn, .admin-tab-content').forEach(el => el.classList.remove('active'));
+                    button.classList.add('active');
+                    const tabEl = document.getElementById(button.dataset.tab);
+                    if (tabEl) tabEl.classList.add('active');
+
+                    if(button.dataset.tab === 'admin-results') updateLiveResultsUI(true);
+                    if(button.dataset.tab === 'admin-main') renderAllRegisteredVoters();
+                    if(button.dataset.tab === 'admin-voted-list') renderVerifiedVotersList();
+
+                    if(button.dataset.tab === 'admin-final-result') {
+                        renderFinalResults();
+                        const winner = getWinner();
+                        if (isResultAnnounced && winner && winner.name === 'Joseph Vijay TVK') {
+                            winnerAudio.play().catch(e => console.error("Audio play failed:", e));
+                        }
+                    }
+                    if (button.dataset.tab === 'admin-settings') {
+                         updateElectionScheduleDisplay(); // Refresh schedule display and button states
+                    }
+                });
+            });
+
+            document.getElementById('announce-result-btn')?.addEventListener('click', () => {
+                isResultAnnounced = true;
+                localStorage.setItem('isResultAnnounced', 'true');
+                showNotification('Results have been officially announced!');
+                renderFinalResults();
+
+                const winner = getWinner();
+                if (winner && winner.name === 'Joseph Vijay TVK') {
+                     winnerAudio.play().catch(e => console.error("Audio play failed:", e));
+                }
+            });
+
+            document.getElementById('remove-result-btn')?.addEventListener('click', () => {
+                isResultAnnounced = false; // <-- Corrected typo from previous attempts
+                localStorage.setItem('isResultAnnounced', 'false');
+                showNotification('Result announcement has been removed.');
+                winnerAudio.pause();
+                winnerAudio.currentTime = 0;
+                synth.cancel();
+                renderFinalResults(); // This will now work instantly
+            });
+
+            document.getElementById('profile-toggle')?.addEventListener('click', e => { e.stopPropagation(); document.getElementById('profile-dropdown').classList.toggle('show'); });
+            document.getElementById('admin-profile-toggle')?.addEventListener('click', e => { e.stopPropagation(); document.getElementById('admin-profile-dropdown').classList.toggle('show'); });
+            document.addEventListener('click', () => {
+                const profileDropdown = document.getElementById('profile-dropdown');
+                if (profileDropdown) profileDropdown.classList.remove('show');
+                
+                const adminProfileDropdown = document.getElementById('admin-profile-dropdown');
+                if (adminProfileDropdown) adminProfileDropdown.classList.remove('show');
+            });
+
+            document.getElementById('logout-btn')?.addEventListener('click', handleVoterLogout);
+            document.getElementById('admin-logout-btn')?.addEventListener('click', handleAdminLogout);
+
+            document.getElementById('refresh-results')?.addEventListener('click', () => { updateLiveResultsUI(); showNotification('Results refreshed'); });
+            document.getElementById('admin-refresh-results')?.addEventListener('click', () => { updateLiveResultsUI(true); showNotification('Results refreshed'); });
+
+            document.getElementById('download-records-btn')?.addEventListener('click', handleDownloadRecords);
+            document.getElementById('admin-download-records-btn')?.addEventListener('click', handleDownloadRecords);
+            document.getElementById('download-registered-voters-btn')?.addEventListener('click', handleDownloadRegisteredVoters);
+            document.getElementById('download-voted-voters-btn')?.addEventListener('click', handleDownloadVotedVoters);
+
+            document.getElementById('save-election-settings-btn')?.addEventListener('click', saveManualElectionSettings);
+
+            document.getElementById('clear-manual-settings-btn')?.addEventListener('click', () => {
+                 electionStartInput.value = '';
+                 electionEndInput.value = '';
+                 manualSettings = { startDate: null, endDate: null };
+                 activeSettingMode = 'manual'; // Ensure mode is manual when clearing manual dates
+                 localStorage.setItem('manualSettings', JSON.stringify(manualSettings));
+                 localStorage.setItem('activeSettingMode', activeSettingMode);
+                 updateElectionScheduleDisplay(); // Update display immediately
+                 showNotification("Manual date inputs cleared. Schedule is now inactive.");
+            });
+
+            document.getElementById('clear-quick-settings-btn')?.addEventListener('click', () => {
+                 saveQuickSetElectionSettings(null, null, "Election Period: Date and Time will notify soon");
+                 showNotification("Quick set schedule cleared.");
+            });
+
+            document.getElementById('start-election-now-btn')?.addEventListener('click', () => {
+                const now = getCurrentDateTimeLocal();
+                const notificationText = `Election Period: Starts on ${formatDateTimeForDisplay(now)} | Ends on (Announce soon..)`;
+                saveQuickSetElectionSettings(now, null, notificationText);
+                // Color/state update handled by updateElectionScheduleDisplay
+            });
+
+            document.getElementById('end-election-now-btn')?.addEventListener('click', () => {
+                const now = getCurrentDateTimeLocal();
+                // Use the QUICK SET start date
+                const currentStartDate = quickSetSettings ? quickSetSettings.startDate : null;
+
+                if (!currentStartDate) {
+                    return showNotification("Cannot end election before it starts using Quick Set.", true);
+                }
+                 // Allow ending slightly before start if clicking rapidly, but not significantly
+                if (new Date(now) < new Date(new Date(currentStartDate).getTime() - 5000)) { // Allow 5 sec grace
+                     return showNotification("End time cannot be before the start time.", true);
+                }
+
+                const notificationText = `Election Period: Starts on ${formatDateTimeForDisplay(currentStartDate)} | Ends on ${formatDateTimeForDisplay(now)}`;
+                // Save using the specific QuickSet function
+                saveQuickSetElectionSettings(currentStartDate, now, notificationText);
+
+                endElectionNowBtn.classList.add('ended'); // Show red color temporarily
+
+                 // Enable announce button immediately if there's a winner
+                if(announceBtn) announceBtn.disabled = !getWinner();
+
+                // Reset button colors after a short delay
+                setTimeout(() => {
+                    updateElectionScheduleDisplay(); // Update display and button states after delay
+                }, 1500);
+            });
+
+            // --- INITIALIZATION ---
+            initializeApp();
+        });
+    </script>
+   
+
+</body>
+</html>
